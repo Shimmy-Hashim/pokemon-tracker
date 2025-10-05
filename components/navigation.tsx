@@ -19,7 +19,6 @@ export function Navigation() {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-8">
-            <h1 className="text-xl font-bold text-foreground">Pokemon P&L Tracker</h1>
             <div className="flex gap-1">
               {navItems.map((item) => (
                 <Link

@@ -95,79 +95,82 @@ export default function SoldPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-foreground">Sold Items</h2>
-          <p className="text-muted-foreground mt-1">
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Sold Items</h2>
+          <p className="text-sm text-muted-foreground mt-1">
             {filteredAndSortedItems.length} {filteredAndSortedItems.length === 1 ? "item" : "items"} sold
             {(searchQuery || filter !== "all") && ` (filtered from ${soldItems.length})`}
           </p>
         </div>
-        <div className="flex gap-3 items-center">
+      </div>
+
+      <div className="space-y-3">
+        <Input
+          placeholder="Search by card name, company, grade, or remarks..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full"
+        />
+
+        <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortType)}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Sort by" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="date-desc">Date (Newest)</SelectItem>
+            <SelectItem value="date-asc">Date (Oldest)</SelectItem>
+            <SelectItem value="profit-desc">Profit (High to Low)</SelectItem>
+            <SelectItem value="profit-asc">Profit (Low to High)</SelectItem>
+            <SelectItem value="return-desc">Return % (High to Low)</SelectItem>
+            <SelectItem value="return-asc">Return % (Low to High)</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">Filter by Type:</span>
           <div className="flex gap-2">
             <Button variant={filter === "all" ? "default" : "outline"} onClick={() => setFilter("all")} size="sm">
               All
             </Button>
             <Button variant={filter === "slab" ? "default" : "outline"} onClick={() => setFilter("slab")} size="sm">
-              Slabs
+              Slab
             </Button>
             <Button variant={filter === "sealed" ? "default" : "outline"} onClick={() => setFilter("sealed")} size="sm">
               Sealed
             </Button>
           </div>
-          <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortType)}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="date-desc">Date (Newest)</SelectItem>
-              <SelectItem value="date-asc">Date (Oldest)</SelectItem>
-              <SelectItem value="profit-desc">Profit (High to Low)</SelectItem>
-              <SelectItem value="profit-asc">Profit (Low to High)</SelectItem>
-              <SelectItem value="return-desc">Return % (High to Low)</SelectItem>
-              <SelectItem value="return-asc">Return % (Low to High)</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
-      </div>
-
-      <div className="flex gap-3">
-        <Input
-          placeholder="Search by card name, company, grade, or remarks..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="max-w-md"
-        />
       </div>
 
       {/* Summary Statistics */}
       {soldItems.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-3 grid-cols-2">
           <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Total Invested</CardDescription>
-              <CardTitle className="text-2xl">${totalInvested.toLocaleString()}</CardTitle>
+            <CardHeader className="pb-2 pt-3">
+              <CardDescription className="text-xs">Total Invested</CardDescription>
+              <CardTitle className="text-lg">${totalInvested.toLocaleString()}</CardTitle>
             </CardHeader>
           </Card>
           <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Total Revenue</CardDescription>
-              <CardTitle className="text-2xl">${totalRevenue.toLocaleString()}</CardTitle>
+            <CardHeader className="pb-2 pt-3">
+              <CardDescription className="text-xs">Total Revenue</CardDescription>
+              <CardTitle className="text-lg">${totalRevenue.toLocaleString()}</CardTitle>
             </CardHeader>
           </Card>
           <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Total Profit</CardDescription>
-              <CardTitle className={`text-2xl ${totalProfit >= 0 ? "text-green-600" : "text-red-600"}`}>
-                ${totalProfit.toLocaleString()}
+            <CardHeader className="pb-2 pt-3">
+              <CardDescription className="text-xs">Total Profit</CardDescription>
+              <CardTitle className={`text-lg ${totalProfit >= 0 ? "text-green-600" : "text-red-600"}`}>
+                ${Math.abs(totalProfit).toLocaleString()}
               </CardTitle>
             </CardHeader>
           </Card>
           <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Return on Investment</CardDescription>
-              <CardTitle className={`text-2xl ${totalProfit >= 0 ? "text-green-600" : "text-red-600"}`}>
+            <CardHeader className="pb-2 pt-3">
+              <CardDescription className="text-xs">ROI</CardDescription>
+              <CardTitle className={`text-lg ${totalProfit >= 0 ? "text-green-600" : "text-red-600"}`}>
                 {totalProfitPercent >= 0 ? "+" : ""}
                 {totalProfitPercent.toFixed(2)}%
               </CardTitle>
@@ -179,16 +182,16 @@ export default function SoldPage() {
       {filteredAndSortedItems.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-center text-sm">
               {soldItems.length === 0 ? "No sold items yet" : "No items match the current filter"}
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4">
+        <div className="space-y-4">
           {filteredAndSortedItems.map((item) => {
             const profitLoss = item.soldPrice - item.purchasePrice
-            const profitLossPercent = (profitLoss / item.purchasePrice) * 100
+            const profitLossPercent = (profitLoss / item.purchasePrice) + 100
             const purchaseQuality = getPurchaseQuality(item.purchasePrice, item.currentMarketValue)
             const holdingPeriod = Math.floor(
               (new Date(item.dateSold).getTime() - new Date(item.datePurchased).getTime()) / (1000 * 60 * 60 * 24),
@@ -196,58 +199,57 @@ export default function SoldPage() {
 
             return (
               <Card key={item.id}>
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <CardTitle className="text-xl">{item.name}</CardTitle>
-                        <Badge variant="outline" className="capitalize">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-lg mb-2 break-words">{item.name}</CardTitle>
+                      <div className="flex flex-wrap gap-1.5 mb-2">
+                        <Badge variant="outline" className="capitalize text-xs">
                           {item.type}
                         </Badge>
                         {item.type === "slab" && item.gradingCompany && (
-                          <Badge variant="secondary">
+                          <Badge variant="secondary" className="text-xs">
                             {item.gradingCompany} {item.grade}
                           </Badge>
                         )}
-                        <Badge className={purchaseQuality.color}>{purchaseQuality.label}</Badge>
+                        <Badge className={`${purchaseQuality.color} text-xs`}>{purchaseQuality.label}</Badge>
                       </div>
-                      <CardDescription>
-                        Purchased {formatDate(item.datePurchased)} • Sold {formatDate(item.dateSold)} • Held{" "}
-                        {holdingPeriod} days
+                      <CardDescription className="text-xs">
+                        Purchased {formatDate(item.datePurchased)} • Sold {formatDate(item.dateSold)} • Held {holdingPeriod}d
                       </CardDescription>
                     </div>
-                    <div className="flex gap-2">
-                      <Button size="icon" variant="outline" onClick={() => setEditingItem(item)}>
-                        <Pencil className="h-4 w-4" />
+                    <div className="flex gap-1.5 shrink-0">
+                      <Button size="icon" variant="outline" onClick={() => setEditingItem(item)} className="h-8 w-8">
+                        <Pencil className="h-3.5 w-3.5" />
                       </Button>
-                      <Button size="icon" variant="outline" onClick={() => setDeletingItem(item)}>
-                        <Trash2 className="h-4 w-4" />
+                      <Button size="icon" variant="outline" onClick={() => setDeletingItem(item)} className="h-8 w-8">
+                        <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <CardContent className="pt-0">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <p className="text-sm text-muted-foreground">Purchase Price</p>
-                      <p className="text-lg font-semibold">${item.purchasePrice.toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground mb-1">Purchase Price</p>
+                      <p className="text-base font-semibold">${item.purchasePrice.toLocaleString()}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Market When Bought</p>
-                      <p className="text-lg font-semibold">${item.marketPriceWhenBought.toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground mb-1">Market When Bought</p>
+                      <p className="text-base font-semibold">${item.marketPriceWhenBought.toLocaleString()}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Sold Price</p>
-                      <p className="text-lg font-semibold">${item.soldPrice.toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground mb-1">Sold Price</p>
+                      <p className="text-base font-semibold">${item.soldPrice.toLocaleString()}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Profit/Loss</p>
-                      <p className={`text-lg font-semibold ${profitLoss >= 0 ? "text-green-600" : "text-red-600"}`}>
-                        ${profitLoss.toLocaleString()}
+                      <p className="text-xs text-muted-foreground mb-1">Profit/Loss</p>
+                      <p className={`text-base font-semibold ${profitLoss >= 0 ? "text-green-600" : "text-red-600"}`}>
+                        ${Math.abs(profitLoss).toLocaleString()}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Return</p>
+                    <div className="col-span-2">
+                      <p className="text-xs text-muted-foreground mb-1">Return</p>
                       <p className={`text-lg font-semibold ${profitLoss >= 0 ? "text-green-600" : "text-red-600"}`}>
                         {profitLossPercent >= 0 ? "+" : ""}
                         {profitLossPercent.toFixed(2)}%
@@ -255,9 +257,9 @@ export default function SoldPage() {
                     </div>
                   </div>
                   {item.remarks && (
-                    <div className="mt-4 pt-4 border-t border-border">
-                      <p className="text-sm text-muted-foreground">Remarks</p>
-                      <p className="text-sm mt-1">{item.remarks}</p>
+                    <div className="mt-3 pt-3 border-t border-border">
+                      <p className="text-xs text-muted-foreground mb-1">Remarks</p>
+                      <p className="text-sm">{item.remarks}</p>
                     </div>
                   )}
                 </CardContent>
@@ -301,3 +303,4 @@ export default function SoldPage() {
     </div>
   )
 }
+

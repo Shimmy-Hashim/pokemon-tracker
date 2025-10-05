@@ -9,7 +9,6 @@ import { Navigation } from "@/components/navigation"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {
-  title: "Pokemon P&L Tracker",
   description: "Track your Pokemon collection investments",
   generator: "v0.app",
 }
